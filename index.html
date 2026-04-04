@@ -3,42 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiet Zen & Void</title>
+    <title>The Last Reflection | Final</title>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Inter', sans-serif; color: #fff; }
-        canvas { position: fixed; top: 0; left: 0; z-index: 1; transition: filter 2.5s ease; }
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, transparent 10%, rgba(0,0,0,0.9) 100%); z-index: 5; pointer-events: none; }
+        canvas { position: fixed; top: 0; left: 0; z-index: 1; transition: filter 4s ease; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, transparent 10%, rgba(0,0,0,0.95) 100%); z-index: 5; pointer-events: none; }
         .container { position: relative; z-index: 10; height: 100%; display: flex; justify-content: center; align-items: center; }
-        #quote-display { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 4vw, 2.1rem); line-height: 1.6; font-style: italic; text-align: center; max-width: 900px; width: 85%; transition: opacity 1s; }
-        #cursor { display: inline-block; width: 2px; height: 1.2em; background-color: #fff; margin-left: 5px; vertical-align: middle; animation: blink 0.8s infinite; }
+        #quote-display { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 4vw, 2.1rem); line-height: 1.6; font-style: italic; text-align: center; max-width: 850px; width: 85%; transition: opacity 2s; }
+        #cursor { display: none; width: 2px; height: 1.2em; background-color: #fff; margin-left: 5px; vertical-align: middle; animation: blink 0.8s infinite; }
         @keyframes blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
         #zen-layer {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 255, 255, 0.98);
-            z-index: 100; opacity: 0; pointer-events: none;
-            transition: opacity 3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; justify-content: center; align-items: center;
+            background: #fff; z-index: 100; opacity: 0; pointer-events: none;
+            transition: opacity 5s cubic-bezier(0.4, 0, 0.2, 1), background 6s ease;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 40px;
         }
-        #zen-layer.active { opacity: 1; pointer-events: auto; }
+        #zen-layer.active { opacity: 0.98; pointer-events: auto; }
 
-        .btn-zen {
+        .btn-action {
             position: fixed; bottom: 30px; right: 30px; z-index: 200;
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2);
-            color: #fff; padding: 12px 24px; cursor: pointer; border-radius: 50px;
-            font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
-            backdrop-filter: blur(10px); transition: 0.4s;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.15);
+            color: #fff; padding: 12px 30px; cursor: pointer; border-radius: 50px;
+            font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+            backdrop-filter: blur(10px); transition: 0.8s; opacity: 0;
         }
-        .btn-zen:hover { background: #fff; color: #000; }
-        .btn-close-zen { background: transparent; border: 1px solid rgba(0,0,0,0.1); color: #000; padding: 15px 40px; cursor: pointer; border-radius: 50px; font-size: 0.8rem; letter-spacing: 4px; text-transform: uppercase; }
+        .btn-action.show { opacity: 0.5; }
+        .btn-action.show:hover { opacity: 1; background: #fff; color: #000; }
+        
+        .btn-return, .btn-forever { background: transparent; border: 1px solid rgba(0,0,0,0.1); color: #000; padding: 15px 45px; cursor: pointer; border-radius: 50px; font-size: 0.8rem; letter-spacing: 5px; text-transform: uppercase; transition: 0.5s; }
+        .btn-forever { border-color: rgba(0,0,0,0.05); font-size: 0.6rem; opacity: 0.4; }
+        .btn-forever:hover { opacity: 1; color: #cc0000; border-color: #cc0000; box-shadow: 0 0 15px rgba(204, 0, 0, 0.2); }
+        .btn-return:hover { border-color: #000; letter-spacing: 7px; }
 
-        #hint { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); letter-spacing: 12px; font-size: 0.65rem; opacity: 0.5; cursor: pointer; z-index: 150; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.15); padding: 25px 50px; }
+        #final-quote {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 500; font-family: 'Playfair Display', serif; font-style: italic;
+            text-align: center; width: 80%; font-size: 1.8rem; opacity: 0;
+            transition: opacity 4s ease; pointer-events: none; color: #fff;
+        }
+
+        #start-btn { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); letter-spacing: 12px; font-size: 0.75rem; cursor: pointer; z-index: 150; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.2); padding: 20px 50px; background: rgba(255,255,255,0.05); }
     </style>
 </head>
 <body onclick="start()">
 
-    <div id="hint">Войти</div>
+    <div id="start-btn">Войти</div>
+    <div id="final-quote">"Blessed are those who think they will be helped if they shout louder."</div>
+    
     <div class="overlay"></div>
     <canvas id="canvas"></canvas>
 
@@ -46,10 +59,11 @@
         <div id="quote-display"><span id="text-target"></span><span id="cursor"></span></div>
     </div>
 
-    <button class="btn-zen" id="zen-trigger" style="display:none" onclick="toggleZen(event, true)">X</button>
+    <button class="btn-action" id="zen-trigger" onclick="toggleZen(event, true)">Leave</button>
 
     <div id="zen-layer">
-        <button class="btn-close-zen" onclick="toggleZen(event, false)">+</button>
+        <button class="btn-return" onclick="toggleZen(event, false)">Responsibility</button>
+        <button class="btn-forever" id="forever-btn" onclick="leaveForever(event)">Leave forever</button>
     </div>
 
     <script>
@@ -62,72 +76,103 @@
         ];
 
         let idx = 0, isStarted = false, tension = 0, isZen = false;
-        let audioCtx, masterGain, mainFilter, zenGain, zenVoices = [], voices = [];
+        let audioCtx, masterGain, zenGain, warningGain, voices = [], mainFilter;
 
         function initAudio() {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             masterGain = audioCtx.createGain(); masterGain.gain.value = 0;
             zenGain = audioCtx.createGain(); zenGain.gain.value = 0;
+            warningGain = audioCtx.createGain(); warningGain.gain.value = 0;
             
-            mainFilter = audioCtx.createBiquadFilter(); mainFilter.type = 'lowpass'; mainFilter.frequency.value = 150;
-            
-            // --- НОВАЯ МЯГКАЯ ZEN МУЗЫКА ---
-            const zenFreqs = [440, 554.37, 659.25]; // Чистый A Major
-            zenFreqs.forEach((f, i) => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                const lfo = audioCtx.createOscillator();
-                const lfoG = audioCtx.createGain();
-
-                osc.type = 'sine';
-                osc.frequency.value = f;
-                
-                // Эффект медленного дыхания для Zen
-                lfo.frequency.value = 0.1 + (i * 0.05);
-                lfoG.gain.value = 0.02;
-                lfo.connect(lfoG);
-                lfoG.connect(g.gain);
-
-                osc.connect(g).connect(zenGain).connect(audioCtx.destination);
-                osc.start(); lfo.start();
-                zenVoices.push(osc);
-            });
-
+            mainFilter = audioCtx.createBiquadFilter(); mainFilter.type = 'lowpass'; mainFilter.frequency.value = 200; 
             mainFilter.connect(masterGain).connect(audioCtx.destination);
 
-            [55, 110, 130.8, 196, 246.9, 329, 440].forEach((f, i) => {
+            // Режим Leave
+            [523.2, 659.2, 783.9].forEach(f => {
                 const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
-                osc.type = (i > 4) ? 'sine' : 'triangle'; osc.frequency.value = f;
-                g.gain.value = (i > 4) ? 0 : 0.08; 
+                osc.type = 'sine'; osc.frequency.value = f;
+                osc.connect(g).connect(zenGain).connect(audioCtx.destination);
+                osc.start();
+            });
+
+            // Основная гармония
+            [110, 164.8, 220, 329.6, 440].forEach((f, i) => {
+                const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                osc.type = 'sine'; osc.frequency.value = f; g.gain.value = 0.1; 
                 osc.connect(g).connect(mainFilter); osc.start();
                 voices.push({ osc, vGain: g });
             });
-            masterGain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 4);
+
+            // --- ТРЕВОЖНЫЙ СЛОЙ (Warning Sound) ---
+            const warnOsc = audioCtx.createOscillator();
+            const warnFilter = audioCtx.createBiquadFilter();
+            warnOsc.type = 'sawtooth';
+            warnOsc.frequency.value = 45; // Низкий гул
+            warnFilter.type = 'lowpass';
+            warnFilter.frequency.value = 100;
+            warnOsc.connect(warnFilter).connect(warningGain).connect(audioCtx.destination);
+            warnOsc.start();
+
+            masterGain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 4);
+
+            // Слушатели наведения на кнопку "Leave forever"
+            const foreverBtn = document.getElementById('forever-btn');
+            foreverBtn.addEventListener('mouseenter', () => {
+                if(isZen) warningGain.gain.setTargetAtTime(0.15, audioCtx.currentTime, 0.5);
+            });
+            foreverBtn.addEventListener('mouseleave', () => {
+                warningGain.gain.setTargetAtTime(0, audioCtx.currentTime, 1);
+            });
         }
 
         function toggleZen(e, state) {
-            e.stopPropagation();
+            if(e) e.stopPropagation();
             isZen = state;
             const now = audioCtx.currentTime;
             if (isZen) {
                 document.getElementById('zen-layer').classList.add('active');
-                document.getElementById('canvas').style.filter = 'blur(60px)';
+                document.getElementById('canvas').style.filter = 'blur(100px) brightness(1.2)';
                 document.getElementById('quote-display').style.opacity = '0';
-                // Чистый переход: гасим пустоту, плавно вводим тихий дзен
-                masterGain.gain.linearRampToValueAtTime(0, now + 1.5);
-                zenGain.gain.linearRampToValueAtTime(0.04, now + 4); // Очень тихо
+                masterGain.gain.setTargetAtTime(0, now, 1);
+                zenGain.gain.setTargetAtTime(0.03, now, 4);
             } else {
                 document.getElementById('zen-layer').classList.remove('active');
-                document.getElementById('canvas').style.filter = 'blur(0px)';
+                document.getElementById('canvas').style.filter = 'blur(0px) brightness(1)';
                 document.getElementById('quote-display').style.opacity = '1';
-                // Возврат
-                zenGain.gain.linearRampToValueAtTime(0, now + 1.5);
-                masterGain.gain.linearRampToValueAtTime(0.18, now + 3);
+                zenGain.gain.setTargetAtTime(0, now, 1);
+                masterGain.gain.setTargetAtTime(0.15, now, 2);
+                warningGain.gain.setTargetAtTime(0, now, 0.5);
             }
+        }
+
+        function leaveForever(e) {
+            e.stopPropagation();
+            const now = audioCtx.currentTime;
+            const zenLayer = document.getElementById('zen-layer');
+            const finalQuote = document.getElementById('final-quote');
+            
+            masterGain.gain.setTargetAtTime(0, now, 1);
+            zenGain.gain.setTargetAtTime(0, now, 4);
+            warningGain.gain.setTargetAtTime(0, now, 1);
+            
+            zenLayer.style.background = "#000";
+            document.querySelectorAll('button').forEach(b => b.style.opacity = '0');
+            
+            setTimeout(() => { finalQuote.style.opacity = '1'; }, 5000);
+
+            setTimeout(() => {
+                finalQuote.style.opacity = '0';
+                setTimeout(() => {
+                    window.close();
+                    document.body.innerHTML = "";
+                    document.body.style.background = "#000";
+                }, 4000);
+            }, 12000);
         }
 
         async function runCycle() {
             const target = document.getElementById('text-target');
+            document.getElementById('cursor').style.display = 'inline-block';
             while(true) {
                 if(isZen) { await new Promise(r => setTimeout(r, 100)); continue; }
                 const text = quotes[idx];
@@ -135,18 +180,19 @@
                     if(isZen) break;
                     target.innerHTML = text.substring(0, i);
                     let p = i / text.length;
-                    tension = p < 0.6 ? 0 : (p - 0.6) / 0.4;
+                    tension = p < 0.65 ? 0 : (p - 0.65) / 0.35;
                     updateFX();
                     await new Promise(r => setTimeout(r, 60 + Math.random()*40));
                 }
                 if(!isZen) await new Promise(r => setTimeout(r, 6000));
                 if(!isZen) {
-                    for (let i = target.innerHTML.length; i >= 0; i--) {
+                    const cur = target.innerHTML;
+                    for (let i = cur.length; i >= 0; i--) {
                         if(isZen) break;
-                        target.innerHTML = target.innerHTML.substring(0, i);
-                        tension = i / text.length;
+                        target.innerHTML = cur.substring(0, i);
+                        tension = i / cur.length;
                         updateFX();
-                        await new Promise(r => setTimeout(r, 20));
+                        await new Promise(r => setTimeout(r, 25));
                     }
                 }
                 if(!isZen) { tension = 0; updateFX(); idx = (idx + 1) % quotes.length; await new Promise(r => setTimeout(r, 1500)); }
@@ -155,27 +201,29 @@
 
         function updateFX() {
             if(!audioCtx || isZen) return;
-            mainFilter.frequency.setTargetAtTime(150 + (tension * 2500), audioCtx.currentTime, 0.2);
-            voices.forEach((v, i) => {
-                v.osc.detune.setTargetAtTime(tension * (40 + i * 8), audioCtx.currentTime, 0.2);
-                if(i > 4) v.vGain.gain.setTargetAtTime(tension * 0.06, audioCtx.currentTime, 0.4);
-            });
-            document.getElementById('quote-display').style.textShadow = `0 0 ${tension * 25}px rgba(255,0,0,${tension})`;
+            mainFilter.frequency.setTargetAtTime(200 + (tension * 2000), audioCtx.currentTime, 0.2);
+            voices.forEach((v, i) => v.vGain.gain.setTargetAtTime(0.1 + (tension * 0.05), audioCtx.currentTime, 0.5));
+            document.getElementById('quote-display').style.textShadow = `0 0 ${tension * 20}px rgba(255,0,0,${tension * 0.7})`;
         }
 
-        function start() { if (isStarted) return; isStarted = true; document.getElementById('hint').remove(); document.getElementById('zen-trigger').style.display = 'block'; initAudio(); runCycle(); }
+        function start() {
+            if (isStarted) return;
+            isStarted = true;
+            document.getElementById('start-btn').style.opacity = '0';
+            setTimeout(() => { document.getElementById('start-btn').remove(); document.getElementById('zen-trigger').classList.add('show'); }, 1000);
+            initAudio(); runCycle();
+        }
 
         const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
         let stars = [];
-        function initStars() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; stars = Array(160).fill().map(() => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, size: Math.random()*1.4+0.4, speed: Math.random()*0.1, depth: Math.random(), o: Math.random()*10 })); }
+        function initStars() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; stars = Array(150).fill().map(() => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, size: Math.random()*1.3+0.4, speed: Math.random()*0.08, depth: Math.random(), o: Math.random()*10 })); }
 
         function drawStar(s) {
             const blink = (Math.sin(s.o += 0.012) + 1) / 2;
             const r = 255, g = Math.floor(255*(1-tension*0.95)), b = Math.floor(255*(1-tension*0.9));
             const beamAlpha = tension * 0.45 * blink;
-
             if (tension > 0.1 && s.depth > 0.4) {
-                const l = tension * 180 * s.depth, w = s.size * 4 * tension;
+                const l = tension * 180 * s.depth, w = s.size * 3.5 * tension;
                 const hGrd = ctx.createLinearGradient(s.x-l, s.y, s.x+l, s.y);
                 hGrd.addColorStop(0, 'transparent'); hGrd.addColorStop(0.5, `rgba(${r},${g},${b},${beamAlpha})`); hGrd.addColorStop(1, 'transparent');
                 ctx.fillStyle = hGrd; ctx.fillRect(s.x-l, s.y-w/2, l*2, w);
@@ -184,7 +232,7 @@
                 ctx.fillStyle = vGrd; ctx.fillRect(s.x-w/4, s.y-l/2, w/2, l);
             }
             ctx.fillStyle = `rgba(255,255,255,${blink*(0.3+s.depth*0.7)})`;
-            ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill();
         }
 
         function animate() { 
